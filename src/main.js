@@ -70,17 +70,28 @@ function tick() {
 }
 
 /* ---------- hero ---------- */
-const LINES = ['It answers back.', 'Thanks for calling. How can I help?', 'I can get you in Thursday at 2:15.', 'You are booked. Confirmation is on its way.', 'Want to hear it for real? Tap Talk to it live.'];
+const LINES = ['It answers back.', 'Thanks for calling! How can I help you today?', 'Sure, I can get you in Thursday at two fifteen. Does that work for you?', "You're all set. I just texted you the confirmation.", 'Now try it yourself. Tap Talk to it live.'];
 const live = { state: 'idle', convo: null };
-let rings = 0;
-function ring() {
+let rings = 0, ringClips = null, ringRun = 0;
+async function ring() {
   ding();
   heroSlices.forEach((el) => { el.classList.remove('rung'); void el.offsetWidth; el.classList.add('rung'); });
-  if (live.state === 'idle') {
-    rings = rings >= 4 ? 1 : rings + 1;
-    $('#say').textContent = LINES[rings];
-    $('#ringBtn').textContent = 'Ring again';
-  }
+  if (live.state !== 'idle') return;
+  stopAll();
+  const mine = ++ringRun;
+  rings = rings >= 4 ? 1 : rings + 1;
+  $('#ringBtn').textContent = 'Ring again';
+  if (!ringClips) ringClips = [1, 2, 3].map((n) => { const a = new Audio(`/audio/ring${n}.mp3`); a.preload = 'auto'; return a; });
+  ringClips.forEach((c) => { try { c.pause(); } catch (e) {} });
+  if (rings > 3) { $('#say').textContent = LINES[4]; return; }
+  $('#say').textContent = '';
+  await sleep(650);
+  if (mine !== ringRun || live.state !== 'idle') return;
+  $('#say').textContent = LINES[rings];
+  const el = ringClips[rings - 1];
+  fake = !hook(el); playing = true; meter();
+  try { el.currentTime = 0; await el.play(); await new Promise((res) => { waiters.push(res); el.addEventListener('ended', res, { once: true }); }); } catch (e) {}
+  if (mine === ringRun) playing = false;
 }
 $('#hit').addEventListener('click', ring);
 $('#ringBtn').addEventListener('click', ring);
@@ -94,6 +105,11 @@ hero.addEventListener('pointermove', (e) => {
   if (raf) return;
   raf = requestAnimationFrame(() => { raf = 0; tilt.style.transform = `rotateX(${64 + tx}deg) rotateY(${ty}deg)`; });
 });
+
+/* ---------- business name: used by the live agent and the samples ---------- */
+const biz = $('#biz');
+const bizName = () => biz.value.trim().replace(/[<>{}]/g, '').slice(0, 40);
+biz.addEventListener('input', () => { $$('[data-biz]').forEach((n) => { n.textContent = bizName() || 'Lakeview Dental'; }); });
 
 /* ---------- services ---------- */
 const TABS = [
@@ -183,7 +199,8 @@ function meter() {
 function show(who, text, ai) { $('#who').textContent = who; $('#who').style.color = ai ? 'var(--pink)' : 'var(--bone)'; $('#text').textContent = text; wave.classList.toggle('ai', !!ai); }
 function stopAll() {
   run++; playing = false;
-  if (clips) clips.forEach((c) => { try { c.pause(); } catch (e) {} });
+  ringRun++;
+  [...(clips || []), ...(ringClips || [])].forEach((c) => { try { c.pause(); } catch (e) {} });
   waiters.splice(0).forEach((r) => r());
 }
 async function playSample() {
@@ -254,7 +271,7 @@ async function said(t) {
 function startChat() {
   const mine = run;
   chat = { step: '', busy: true }; msgs.innerHTML = ''; chips([]);
-  bot('Hi! This is the assistant for Lakeview Dental. Ask me anything, or tap a question below.', mine).then(() => { if (mine === run) { chat.busy = false; chips(START); } });
+  bot(`Hi! This is the assistant for ${bizName() || 'Lakeview Dental'}. Ask me anything, or tap a question below.`, mine).then(() => { if (mine === run) { chat.busy = false; chips(START); } });
 }
 $('#send').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#msg'); const v = i.value; i.value = ''; said(v); });
 
@@ -324,6 +341,7 @@ async function toggleLive() {
     live.convo = await Conversation.startSession({
       agentId: AGENT_ID,
       connectionType: 'webrtc',
+      ...(bizName() ? { overrides: { agent: { firstMessage: `Thanks for calling ${bizName()}! This is the front desk. How can I help you today?` } } } : {}),
       onConnect: () => setLive('listening'),
       onDisconnect: () => { live.convo = null; setLive('idle'); },
       onError: (m) => { live.convo = null; setLive('error', 'Could not connect: ' + m); },
@@ -337,3 +355,25 @@ async function toggleLive() {
   }
 }
 $$('[data-live-btn]').forEach((b) => b.addEventListener('click', toggleLive));
+
+/* ---------- calculator ---------- */
+const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+const SL = [
+  { id: 'missed', label: 'Calls you miss each week', min: 0, max: 60, step: 1, value: 12, fmt: (v) => String(v) },
+  { id: 'value', label: 'What one job is worth', min: 50, max: 5000, step: 50, value: 350, fmt: money },
+  { id: 'close', label: 'Callers who become customers', min: 5, max: 100, step: 5, value: 40, fmt: (v) => v + '%' }
+];
+function calc() {
+  const [m, v, c] = SL.map((s) => Number($('#' + s.id).value));
+  SL.forEach((s) => { $('#' + s.id + 'v').textContent = s.fmt(Number($('#' + s.id).value)); });
+  $('#lost').textContent = money(m * v * (c / 100) * 4.33);
+  $('#formula').textContent = `${m} missed calls x ${money(v)} x ${c}% x 4.33 weeks in a month`;
+}
+SL.forEach((s) => {
+  const w = document.createElement('div');
+  w.className = 'sl';
+  w.innerHTML = `<div><label for="${s.id}">${s.label}</label><b id="${s.id}v"></b></div><input id="${s.id}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.value}">`;
+  $('#sliders').appendChild(w);
+  $('input', w).addEventListener('input', calc);
+});
+calc();

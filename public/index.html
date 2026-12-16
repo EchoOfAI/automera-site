@@ -49,8 +49,11 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
 .slice{position:absolute;left:50%;top:50%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .slice.rung{animation:ring .6s ease-out both}
 .hit{position:absolute;left:50%;top:0;width:min(340px,86%);height:100%;translate:-50% 0;background:none;border:0;border-radius:40%}
-.say{margin-top:8px;text-align:center;font-size:clamp(19px,3vw,30px);font-weight:300;letter-spacing:-.02em;min-height:2.6em;display:flex;align-items:center;max-width:24em}
-.acts{margin-top:10px;margin-bottom:auto;padding-bottom:8px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.say{margin-top:16px;text-align:center;font-size:clamp(19px,3vw,30px);font-weight:300;letter-spacing:-.02em;min-height:2.6em;display:flex;align-items:center;max-width:24em}
+.namebar{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(360px,100%)}
+.namebar input,.field{width:100%;min-height:50px;padding:0 20px;border:1px solid var(--edge);border-radius:999px;background:transparent;color:var(--bone);font-size:17px;text-align:center}
+.namebar input::placeholder{color:#7E7A72}
+.acts{margin-top:14px;margin-bottom:auto;padding-bottom:8px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 
 /* services */
 .svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rig head" "rig list";column-gap:48px;row-gap:20px;align-items:start}
@@ -102,6 +105,16 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
 .stars{display:flex;gap:4px}
 .stars i{width:22px;height:22px;background:var(--edge);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:background .25s}
 .stars i.lit{background:#FFB23E}
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.sliders{display:flex;flex-direction:column;gap:18px;margin-top:6px}
+.sl{display:flex;flex-direction:column;gap:4px}
+.sl div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:17px}
+.sl b{font-weight:500;font-size:19px}
+.sl input{width:100%;height:44px;accent-color:var(--pink)}
+.total{border:1px solid var(--bone);border-radius:20px;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:12px}
+.money{font-size:clamp(60px,11vw,150px);font-weight:300;letter-spacing:-.06em;line-height:.95}
+.stepn{width:44px;height:44px;border-radius:50%;border:1px solid var(--bone);display:flex;align-items:center;justify-content:center;font-size:18px}
+@media (max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
 .box{border:1px solid var(--edge);border-radius:16px;padding:clamp(20px,3vw,28px);display:flex;flex-direction:column;gap:14px}
 .box ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:16px;color:#D8D2C6}
@@ -137,6 +150,10 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
     <button class="hit" id="hit" type="button" aria-label="Ring the bell"></button>
   </div>
   <div class="say" id="say" aria-live="polite">It answers back.</div>
+  <div class="namebar">
+    <label class="cap mute" for="biz">Your business name</label>
+    <input id="biz" type="text" autocomplete="organization" maxlength="40" placeholder="e.g. Lakeview Dental">
+  </div>
   <div class="acts">
     <button class="pill" id="ringBtn" type="button">Ring the bell</button>
     <button class="pill hot" data-live-btn type="button">Talk to it live</button>
@@ -156,7 +173,7 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
       <div class="cap mute">Try it</div>
       <div id="desc" style="font-size:16px;line-height:1.4"></div>
 
-      <div class="sample" data-s="0"><div class="card"><span class="cap" style="font-size:11px">Lakeview Dental</span><span style="font-size:22px;font-weight:500;line-height:1.05;letter-spacing:-.03em">Same-week appointments, no phone tag.</span><span style="align-self:flex-start;background:var(--ink);color:var(--bone);border-radius:999px;padding:6px 14px;font-size:12px">Book online</span></div></div>
+      <div class="sample" data-s="0"><div class="card"><span class="cap" style="font-size:11px" data-biz>Lakeview Dental</span><span style="font-size:22px;font-weight:500;line-height:1.05;letter-spacing:-.03em">Same-week appointments, no phone tag.</span><span style="align-self:flex-start;background:var(--ink);color:var(--bone);border-radius:999px;padding:6px 14px;font-size:12px">Book online</span></div></div>
 
       <div class="sample" data-s="1">
         <div class="wave" id="wave" aria-hidden="true"></div>
@@ -169,7 +186,7 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
         <div class="msgs" id="msgs" aria-live="polite"></div>
         <div class="quick" id="quick"></div>
         <form class="send" id="send"><input id="msg" type="text" autocomplete="off" placeholder="Type a message" aria-label="Message"><button class="pill sm solid" type="submit">Send</button></form>
-        <div class="mute" style="font-size:12px">Sample bot for a dental office, with scripted answers.</div>
+        <div class="mute" style="font-size:12px">Sample bot with scripted answers.</div>
       </div>
 
       <div class="sample" data-s="3">
@@ -191,6 +208,31 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
 
       <div class="sample" data-s="6"><div class="mute" style="border:1px solid var(--edge);border-radius:999px;padding:7px 12px">dentist near me</div><div class="chip" style="background:var(--bone);color:var(--ink);font-weight:500">Your business</div><div class="chip">Another listing</div></div>
     </div>
+  </div>
+</section>
+
+<section class="calc" id="calc">
+  <div class="col" style="gap:18px">
+    <div class="cap mute">Your numbers, not ours</div>
+    <h2 class="big">Find the hole in your week.</h2>
+    <p class="lede">Move the sliders to match your business. Nothing here is an industry average. The math is yours and it is printed under the total.</p>
+    <div class="sliders" id="sliders"></div>
+  </div>
+  <div class="total" aria-live="polite">
+    <div class="cap" style="color:#FF8A5C">Walking out the door every month</div>
+    <div class="money" id="lost">$0</div>
+    <div class="cap mute" id="formula" style="line-height:1.7;text-transform:none;letter-spacing:.04em;font-size:13px"></div>
+    <a class="pill hot" href="#hero" style="margin-top:8px;align-self:flex-start">Hear what catches them</a>
+  </div>
+</section>
+
+<section class="col" id="start">
+  <div class="cap mute">How it starts</div>
+  <h2 class="big">Three steps. You do the first one.</h2>
+  <div class="grid">
+    <div class="box"><div class="stepn">1</div><div class="num" style="font-size:clamp(28px,4vw,38px)">Ring us</div><div style="font-size:17px;line-height:1.45">A short call. We look at how your phone, site and follow-up work today, and where customers slip away.</div></div>
+    <div class="box"><div class="stepn">2</div><div class="num" style="font-size:clamp(28px,4vw,38px)">We build it</div><div style="font-size:17px;line-height:1.45">Your site, your receptionist and your follow-up, trained on your services, hours and prices. Ready in [TIMELINE].</div></div>
+    <div class="box"><div class="stepn">3</div><div class="num" style="font-size:clamp(28px,4vw,38px)">It answers</div><div style="font-size:17px;line-height:1.45">Calls get picked up, jobs get booked, reviews get asked for. You get a monthly report and one person to call.</div></div>
   </div>
 </section>
 
