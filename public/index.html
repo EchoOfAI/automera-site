@@ -6,17 +6,22 @@
 <title>AutoMera Group: the front desk that answers anyway</title>
 <meta name="description" content="Websites, AI receptionists, chatbots, CRM, reviews, ads and local SEO for local businesses.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#070708">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23070708%22/%3E%3Cpath d=%22M6 22h20v2H6zM8 21a8 8 0 0116 0zM15 9h2v4h-2z%22 fill=%22%23F5F0E6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&display=swap">
 <style>
-:root{--ink:#070708;--bone:#F5F0E6;--mute:#A8A39A;--line:#2A2927;--edge:#55524C;--red:#FF3B2F;--pink:#FF4FD8;--pad:clamp(20px,5vw,72px);--vol:0}
+:root{--ink:#070708;--bone:#F5F0E6;--mute:#A8A39A;--line:#2A2927;--edge:#55524C;--red:#FF3B2F;--pink:#FF4FD8;--pad:clamp(20px,5vw,72px);--vol:0;--s:1}
+@media (max-width:1000px){:root{--s:.8}}
+@media (max-width:640px){:root{--s:.7}}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--ink);color:var(--bone);font-family:'Inter Tight',system-ui,sans-serif;overflow-x:hidden}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--ink);color:var(--bone);font-family:'Inter Tight',system-ui,sans-serif;overflow-x:clip}
 a{color:var(--bone)}a:hover{color:var(--pink)}
-button,a{cursor:pointer;touch-action:manipulation;font:inherit}
-button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+button,a,input{font:inherit}
+button,a{cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 h1,h2,p{margin:0}
 h1,h2{font-weight:300;line-height:1;letter-spacing:-.055em}
 .cap{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
@@ -25,67 +30,112 @@ h1,h2{font-weight:300;line-height:1;letter-spacing:-.055em}
 .pill.solid{background:var(--bone);color:var(--ink)}
 .pill.hot{background:var(--red);border-color:var(--red);color:var(--ink)}
 .pill.sm{min-height:44px;padding:0 18px;font-size:12px}
-section{padding:96px var(--pad);border-top:1px solid var(--line)}
-.hero{position:relative;height:880px;padding:0;border:0;overflow:hidden}
-.hero .top{position:absolute;left:var(--pad);right:var(--pad);top:28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.hero h1{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:clamp(54px,11.8vw,170px);letter-spacing:-.06em}
-.side{position:absolute;top:480px;width:240px;line-height:1.6}
-.scene{position:absolute;left:50%;width:0;height:0;perspective:1500px}
-.tilt,.spin{position:absolute;transform-style:preserve-3d}
+.pill:disabled{opacity:.6}
+section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line)}
+
+/* hero */
+.hero{border:0;min-height:100vh;min-height:100svh;padding:24px var(--pad) 40px;display:flex;flex-direction:column;align-items:center}
+.hero .top{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.hero h1{margin-top:auto;padding-top:clamp(20px,4vh,48px);text-align:center;font-size:clamp(52px,11.4vw,160px);letter-spacing:-.06em}
+.sub{display:none;margin-top:14px;text-align:center;font-size:16px;line-height:1.4;color:var(--mute);max-width:22em}
+.bellbox{position:relative;align-self:stretch;height:calc(390px * var(--s));margin-top:clamp(4px,2vh,28px);flex:none}
+.side{position:absolute;top:42%;width:230px;line-height:1.6}
+.scene{position:absolute;left:0;top:0;width:0;height:0;perspective:1500px}
+.bellbox .scene{left:50%;top:calc(262px * var(--s));scale:var(--s)}
+.tilt,.spin,.pulse{position:absolute;transform-style:preserve-3d}
 .tilt{transition:transform .25s ease-out;transform:rotateX(64deg)}
-.pulse{position:absolute;transform-style:preserve-3d;transform:scale(calc(1 + var(--vol) * .1))}
+.pulse{transform:scale(calc(1 + var(--vol) * .09))}
 .spin{animation:spin 26s linear infinite}
 .slice{position:absolute;left:50%;top:50%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .slice.rung{animation:ring .6s ease-out both}
-.parts .slice{transition:transform 1.1s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
-.hit{position:absolute;left:50%;top:340px;width:300px;height:320px;margin-left:-150px;background:none;border:0;border-radius:50%}
-.say{position:absolute;left:20px;right:20px;top:722px;text-align:center;font-size:clamp(20px,3vw,30px);font-weight:300;letter-spacing:-.02em;min-height:1.3em}
-.acts{position:absolute;left:0;right:0;top:784px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 16px}
-.split{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start}
-.split>*{flex:1 1 380px;min-width:0}
-.stage{position:relative;height:700px}
-.col{display:flex;flex-direction:column;gap:16px}
+.hit{position:absolute;left:50%;top:0;width:min(340px,86%);height:100%;translate:-50% 0;background:none;border:0;border-radius:40%}
+.say{margin-top:8px;text-align:center;font-size:clamp(19px,3vw,30px);font-weight:300;letter-spacing:-.02em;min-height:2.6em;display:flex;align-items:center;max-width:24em}
+.acts{margin-top:10px;margin-bottom:auto;padding-bottom:8px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+
+/* services */
+.svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rig head" "rig list";column-gap:48px;row-gap:20px;align-items:start}
+.svc .head{grid-area:head;display:flex;flex-direction:column;gap:16px}
+.svc .list{grid-area:list;display:flex;flex-direction:column;gap:16px;min-width:0}
+.stage{grid-area:rig;position:sticky;top:24px;height:calc(620px * var(--s))}
+.rig{position:absolute;left:42%;top:calc(500px * var(--s));width:0;height:0;scale:var(--s)}
+.rig .tilt{transform:rotateX(66deg)}
+.rig .spin{animation-duration:40s}
+.rig .slice{transition:transform 1.1s cubic-bezier(.2,.8,.2,1),opacity .3s ease;cursor:pointer}
+.lab{position:absolute;translate:0 -50%;display:flex;align-items:center;gap:calc(8px / var(--s));padding:calc(9px / var(--s)) 0;background:none;border:0;color:var(--mute);font-size:calc(12px / var(--s));font-weight:500;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .5s ease .7s,color .2s}
+.lab::before{content:"";width:calc(22px / var(--s));height:1px;background:currentColor}
+.rig.open .lab{opacity:1}
+.lab.on{color:var(--bone)}
+.lab.on::before{height:2px;background:var(--red)}
 .big{font-size:clamp(40px,6.5vw,92px)}
-.lede{font-size:19px;line-height:1.45;max-width:30em}
-.tab{min-height:54px;display:flex;align-items:center;gap:18px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--bone);font-size:22px;font-weight:300;letter-spacing:-.02em;text-align:left;padding:0}
+.lede{font-size:clamp(17px,2vw,19px);line-height:1.45;max-width:30em}
+.tab{min-height:54px;display:flex;align-items:center;gap:18px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--bone);font-size:clamp(19px,2.4vw,22px);font-weight:300;letter-spacing:-.02em;text-align:left;padding:0}
 .tabs.picked .tab{color:#8A857C}
 .tabs.picked .tab[aria-pressed=true]{color:var(--bone);border-bottom-color:var(--red)}
-.panel{border:1px solid var(--bone);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;animation:rise .15s ease both}
+.panel{border:1px solid var(--bone);border-radius:16px;padding:clamp(16px,3vw,22px);display:flex;flex-direction:column;gap:12px;animation:rise .15s ease both;scroll-margin-top:16px}
 .sample{border:1px solid var(--edge);border-radius:12px;padding:14px;min-height:132px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.35}
-.bub{max-width:88%;border-radius:12px;padding:8px 11px;background:var(--bone);color:var(--ink);align-self:flex-start}
-.bub.me{background:var(--line);color:var(--bone);align-self:flex-end}
+.bub{max-width:88%;border-radius:14px 14px 14px 4px;padding:9px 12px;background:var(--bone);color:var(--ink);align-self:flex-start;font-size:15px;animation:rise .2s ease both}
+.bub.me{background:#1F6BFF;color:#fff;align-self:flex-end;border-radius:14px 14px 4px 14px}
 .bub b{display:block;font-size:11px;font-weight:500;letter-spacing:.1em}
 .card{background:var(--bone);color:var(--ink);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .chip{background:var(--line);border-radius:8px;padding:8px}
-.wave{height:48px;display:flex;align-items:center;gap:4px}
-.wave span{flex:1;border-radius:99px;background:var(--bone);animation:wave .8s ease-in-out infinite;animation-play-state:paused}
-.wave.on span{animation-play-state:running}
+.wave{height:56px;display:flex;align-items:center;gap:4px}
+.wave span{flex:1;height:100%;border-radius:99px;background:var(--bone);transform:scaleY(calc(.08 + var(--vol) * var(--k)));transition:transform .06s linear}
 .wave.ai span{background:var(--pink)}
-.wave.live span{animation:none;transform:scaleY(calc(.15 + var(--vol) * 1.4))}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.box{border:1px solid var(--edge);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+/* chat */
+.msgs{height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;scroll-behavior:smooth}
+.dots{display:inline-flex;gap:4px;padding:4px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--edge);animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{min-height:36px;padding:0 12px;border:1px solid var(--edge);border-radius:999px;background:none;color:var(--bone);font-size:13px}
+.send{display:flex;gap:8px}
+.send input{flex:1;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:999px;background:transparent;color:var(--bone);font-size:16px}
+/* crm */
+.board{position:relative;height:168px}
+.board .colh{position:absolute;top:0;width:33.33%;font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.board .lane{position:absolute;top:22px;bottom:0;width:calc(33.33% - 6px);border:1px dashed var(--line);border-radius:8px}
+.kard{position:absolute;width:calc(33.33% - 14px);background:var(--line);border-radius:8px;padding:8px 10px;font-size:13px;transition:left .75s cubic-bezier(.3,.7,.2,1),top .75s cubic-bezier(.3,.7,.2,1),box-shadow .2s,scale .2s,background .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kard.held{scale:1.06;box-shadow:0 10px 24px rgba(0,0,0,.6);z-index:2;background:#3A3936}
+.kard.won{background:var(--bone);color:var(--ink)}
+.mouse{position:absolute;width:18px;height:18px;z-index:3;transition:left .75s cubic-bezier(.3,.7,.2,1),top .75s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+/* reviews */
+.stars{display:flex;gap:4px}
+.stars i{width:22px;height:22px;background:var(--edge);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:background .25s}
+.stars i.lit{background:#FFB23E}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.box{border:1px solid var(--edge);border-radius:16px;padding:clamp(20px,3vw,28px);display:flex;flex-direction:column;gap:14px}
 .box ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:16px;color:#D8D2C6}
 .box li{border-top:1px solid var(--line);padding-top:8px}
+.num{font-size:clamp(34px,6vw,56px);font-weight:300;letter-spacing:-.04em;line-height:1}
+.col{display:flex;flex-direction:column;gap:clamp(20px,3vw,36px)}
 .end{display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center}
-.foot{margin-top:48px;align-self:stretch;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.foot{margin-top:32px;align-self:stretch;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
 [hidden]{display:none!important}
-@keyframes wave{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
 @keyframes spin{to{transform:rotateZ(360deg)}}
 @keyframes ring{0%{scale:1}35%{scale:1.17}100%{scale:1}}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes blink{50%{opacity:.2}}
-@media (max-width:760px){.scene{scale:.62}.side{display:none}.stage{height:480px}.stage .scene{top:400px!important}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+@media (max-width:900px){
+  .side{display:none}.sub{display:block}
+  .svc{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "rig" "list"}
+  .stage{position:relative;top:0}
+  .rig{left:46%}
+}
+@media (max-width:640px){.lab span{display:none}.rig{left:46%}.pill{padding:0 22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <section class="hero" id="hero">
   <div class="top cap"><span>AutoMera Group</span><a class="pill sm" href="#book">Book a call</a></div>
   <h1>Go ahead. Ring it.</h1>
-  <p class="side cap" style="left:var(--pad)">The phone rings while you are with a customer.</p>
-  <p class="side cap" style="right:var(--pad);text-align:right">We build the front desk that answers anyway.</p>
-  <div class="scene" style="top:570px" aria-hidden="true"><div class="tilt" id="tilt"><div class="pulse"><div class="spin" id="bell"></div></div></div></div>
-  <button class="hit" id="hit" type="button" aria-label="Ring the bell"></button>
+  <p class="sub">The phone rings while you are with a customer. We build the front desk that answers anyway.</p>
+  <div class="bellbox">
+    <p class="side cap" style="left:0">The phone rings while you are with a customer.</p>
+    <p class="side cap" style="right:0;text-align:right">We build the front desk that answers anyway.</p>
+    <div class="scene" aria-hidden="true"><div class="tilt" id="tilt"><div class="pulse"><div class="spin" id="bell"></div></div></div></div>
+    <button class="hit" id="hit" type="button" aria-label="Ring the bell"></button>
+  </div>
   <div class="say" id="say" aria-live="polite">It answers back.</div>
   <div class="acts">
     <button class="pill" id="ringBtn" type="button">Ring the bell</button>
@@ -93,53 +143,78 @@ section{padding:96px var(--pad);border-top:1px solid var(--line)}
   </div>
 </section>
 
-<section class="split" id="services">
-  <div class="stage" aria-hidden="true"><div class="scene" style="top:560px"><div class="tilt" style="transform:rotateX(66deg)"><div class="spin parts" id="parts" style="animation-duration:40s"></div></div></div></div>
-  <div class="col">
+<section class="svc" id="services">
+  <div class="head">
     <div class="cap mute">What one ring sets off</div>
     <h2 class="big">Take it apart.</h2>
-    <p class="lede">Seven layers, one system. Pick a layer to see a sample of what it does for a business like yours.</p>
+    <p class="lede">Seven layers, one system. Tap a layer or a name to see it working.</p>
+  </div>
+  <div class="stage"><div class="rig" id="rig"><div class="scene" aria-hidden="true"><div class="tilt"><div class="spin" id="parts"></div></div></div></div></div>
+  <div class="list">
     <div class="tabs" id="tabs"></div>
-    <div class="panel" id="panel" hidden aria-live="polite">
-      <div class="cap mute">Sample</div>
+    <div class="panel" id="panel" hidden>
+      <div class="cap mute">Try it</div>
       <div id="desc" style="font-size:16px;line-height:1.4"></div>
+
       <div class="sample" data-s="0"><div class="card"><span class="cap" style="font-size:11px">Lakeview Dental</span><span style="font-size:22px;font-weight:500;line-height:1.05;letter-spacing:-.03em">Same-week appointments, no phone tag.</span><span style="align-self:flex-start;background:var(--ink);color:var(--bone);border-radius:999px;padding:6px 14px;font-size:12px">Book online</span></div></div>
+
       <div class="sample" data-s="1">
         <div class="wave" id="wave" aria-hidden="true"></div>
-        <div style="min-height:76px"><span class="cap" id="who" style="font-size:11px">Caller</span><br><span id="text" style="font-size:18px;font-weight:300;line-height:1.3"></span></div>
+        <div style="min-height:74px" aria-live="polite"><span class="cap" id="who" style="font-size:11px">Caller</span><br><span id="text" style="font-size:18px;font-weight:300;line-height:1.3"></span></div>
         <div style="display:flex;gap:8px"><button class="pill sm" id="replay" type="button" style="flex:1">Replay</button><button class="pill sm hot" data-live-btn type="button" style="flex:1.4">Talk to it live</button></div>
         <div class="mute" data-live-note style="font-size:13px;line-height:1.4">Live talk uses your microphone. Your browser will ask first.</div>
       </div>
-      <div class="sample" data-s="2"><div class="bub me"><b>VISITOR</b>Do you take walk-ins?</div><div class="bub"><b>BOT</b>We do until 4 pm. Want me to hold a spot for you?</div></div>
-      <div class="sample" data-s="3"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div><div class="cap mute" style="font-size:11px">New</div><div class="chip" style="margin-top:6px">Move-out clean</div><div class="chip" style="margin-top:6px">Consultation</div></div><div><div class="cap mute" style="font-size:11px">Booked</div><div class="chip" style="margin-top:6px">Furnace repair</div></div><div><div class="cap mute" style="font-size:11px">Won</div><div class="chip" style="margin-top:6px;background:var(--bone);color:var(--ink)">Deep clean</div></div></div></div>
-      <div class="sample" data-s="4"><div class="bub"><b>TEXT TO CUSTOMER</b>Thanks for choosing us today. Would you leave us a quick review? It takes a minute.</div><div class="mute">Sent automatically when the job is marked done.</div></div>
+
+      <div class="sample" data-s="2">
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <div class="quick" id="quick"></div>
+        <form class="send" id="send"><input id="msg" type="text" autocomplete="off" placeholder="Type a message" aria-label="Message"><button class="pill sm solid" type="submit">Send</button></form>
+        <div class="mute" style="font-size:12px">Sample bot for a dental office, with scripted answers.</div>
+      </div>
+
+      <div class="sample" data-s="3">
+        <div class="board" id="board" aria-label="Sample pipeline: jobs moving from New to Booked to Won">
+          <div class="colh" style="left:0">New <span id="c0"></span></div><div class="colh" style="left:33.33%">Booked <span id="c1"></span></div><div class="colh" style="left:66.66%">Won <span id="c2"></span></div>
+          <div class="lane" style="left:0"></div><div class="lane" style="left:33.33%"></div><div class="lane" style="left:66.66%"></div>
+          <svg class="mouse" id="mouse" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 1l13 7-5.5 1.5L8 15z" fill="#F5F0E6" stroke="#070708" stroke-width="1.2"/></svg>
+        </div>
+        <div class="mute" style="font-size:12px">Every call, chat and form lands here on its own. You drag it forward.</div>
+      </div>
+
+      <div class="sample" data-s="4" id="rev">
+        <div class="bub" id="revText"><b>TEXT TO CUSTOMER</b>Thanks for choosing us today. Would you leave us a quick review? It takes a minute.</div>
+        <div class="card" id="revCard" hidden><span class="cap" style="font-size:11px">New Google review</span><div class="stars" id="stars"><i></i><i></i><i></i><i></i><i></i></div><span style="font-size:15px">[Your customer's words appear here.]</span></div>
+        <div class="mute" style="font-size:12px">Sent automatically when the job is marked done.</div>
+      </div>
+
       <div class="sample" data-s="5"><div class="card"><span class="cap" style="font-size:11px">Sponsored</span><span style="font-size:20px;font-weight:500;line-height:1.1;letter-spacing:-.02em">Heat out? A tech at your door today.</span><span style="font-size:13px">Book in under a minute.</span></div></div>
+
       <div class="sample" data-s="6"><div class="mute" style="border:1px solid var(--edge);border-radius:999px;padding:7px 12px">dentist near me</div><div class="chip" style="background:var(--bone);color:var(--ink);font-weight:500">Your business</div><div class="chip">Another listing</div></div>
     </div>
   </div>
 </section>
 
-<section class="col" style="gap:36px">
+<section class="col">
   <div class="cap mute">Proof</div>
   <h2 class="big" style="max-width:12em">We ran it on our own businesses first.</h2>
   <div class="grid">
-    <div class="box"><div class="cap mute">Cleaning service</div><div style="font-size:56px;font-weight:300;letter-spacing:-.04em;line-height:1">[YOUR NUMBER]</div><div style="font-size:17px;line-height:1.45">[One sentence on what changed after the system went in.]</div></div>
-    <div class="box"><div class="cap mute">Medical spa</div><div style="font-size:56px;font-weight:300;letter-spacing:-.04em;line-height:1">[YOUR NUMBER]</div><div style="font-size:17px;line-height:1.45">[One sentence on what changed after the system went in.]</div></div>
+    <div class="box"><div class="cap mute">Cleaning service</div><div class="num">[YOUR NUMBER]</div><div style="font-size:17px;line-height:1.45">[One sentence on what changed after the system went in.]</div></div>
+    <div class="box"><div class="cap mute">Medical spa</div><div class="num">[YOUR NUMBER]</div><div style="font-size:17px;line-height:1.45">[One sentence on what changed after the system went in.]</div></div>
   </div>
 </section>
 
-<section class="col" style="gap:36px">
+<section class="col">
   <div class="cap mute">Packages</div>
   <h2 class="big">Three ways in.</h2>
   <div class="grid">
-    <div class="box"><div class="cap mute">01</div><div style="font-size:44px;font-weight:300;letter-spacing:-.04em;line-height:1">Get found</div><div style="font-size:17px;line-height:1.45;min-height:3em">A site that looks the part and a profile that shows up.</div><ul><li>Website, hosting and updates</li><li>Google Business Profile</li><li>Automated review requests</li><li>Monthly report</li></ul></div>
-    <div class="box" style="border-color:var(--bone)"><div class="cap mute">02</div><div style="font-size:44px;font-weight:300;letter-spacing:-.04em;line-height:1">Get answered</div><div style="font-size:17px;line-height:1.45;min-height:3em">Everything above, plus a front desk that never misses.</div><ul><li>AI receptionist</li><li>Missed-call text-back</li><li>Website chatbot</li><li>Online booking</li></ul></div>
-    <div class="box"><div class="cap mute">03</div><div style="font-size:44px;font-weight:300;letter-spacing:-.04em;line-height:1">Get grown</div><div style="font-size:17px;line-height:1.45;min-height:3em">Everything above, plus the engine that brings new customers.</div><ul><li>CRM set up and managed</li><li>Google and Meta ads</li><li>Local SEO</li><li>Customer reactivation</li></ul></div>
+    <div class="box"><div class="cap mute">01</div><div class="num" style="font-size:clamp(32px,5vw,44px)">Get found</div><div style="font-size:17px;line-height:1.45">A site that looks the part and a profile that shows up.</div><ul><li>Website, hosting and updates</li><li>Google Business Profile</li><li>Automated review requests</li><li>Monthly report</li></ul></div>
+    <div class="box" style="border-color:var(--bone)"><div class="cap mute">02</div><div class="num" style="font-size:clamp(32px,5vw,44px)">Get answered</div><div style="font-size:17px;line-height:1.45">Everything above, plus a front desk that never misses.</div><ul><li>AI receptionist</li><li>Missed-call text-back</li><li>Website chatbot</li><li>Online booking</li></ul></div>
+    <div class="box"><div class="cap mute">03</div><div class="num" style="font-size:clamp(32px,5vw,44px)">Get grown</div><div style="font-size:17px;line-height:1.45">Everything above, plus the engine that brings new customers.</div><ul><li>CRM set up and managed</li><li>Google and Meta ads</li><li>Local SEO</li><li>Customer reactivation</li></ul></div>
   </div>
 </section>
 
 <section class="end" id="book">
-  <h2 style="font-size:clamp(48px,10vw,150px);letter-spacing:-.06em">Ring once. We have it from here.</h2>
+  <h2 style="font-size:clamp(44px,10vw,150px);letter-spacing:-.06em">Ring once. We have it from here.</h2>
   <a class="pill solid" href="#book" style="min-height:60px;padding:0 40px;font-size:16px">Book a call</a>
   <div class="foot cap mute"><span>AutoMera Group</span><span>A new era of automation.</span><span>automeragroup.com</span></div>
 </section>

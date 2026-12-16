@@ -3,27 +3,42 @@ import { Conversation } from '@elevenlabs/client';
 const AGENT_ID = 'agent_8001ma04yn0yfz2banefrtcx3adm';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const root = document.documentElement;
+const setVol = (v) => root.style.setProperty('--vol', v.toFixed(3));
 
-/* ---------- the bell ---------- */
+/* ---------- discs ---------- */
 const G = (rot) => `conic-gradient(from ${rot}deg, #0B0B0D, #F5F0E6 12%, #FF4FD8 24%, #0B0B0D 38%, #FFB23E 52%, #F5F0E6 62%, #B9A7FF 76%, #0B0B0D 90%, #0B0B0D)`;
-const RAW = (() => {
-  const N = 21, H = 176, R = 190, out = [{ d: 470, z: 0, rot: 0, g: 0 }];
-  for (let i = 0; i < N; i++) out.push({ d: 2 * R * Math.sqrt(1 - (i / N) ** 2), z: 8 + (i * H) / N, rot: i * 17, g: Math.floor(i / 3) });
-  for (let k = 0; k < 5; k++) out.push({ d: 40, z: H + 8 + k * 7, rot: 200 + k * 30, g: 6 });
-  out.push({ d: 60, z: H + 44, rot: 90, g: 6 });
+function disc(host, d, z, rot, i = 0) {
+  const el = document.createElement('div');
+  el.className = 'slice';
+  el.style.cssText = `width:${d}px;height:${d}px;margin:${-d / 2}px 0 0 ${-d / 2}px;background:${G(rot)};transform:translateZ(${z}px);animation-delay:${i * 12}ms`;
+  host.appendChild(el);
+  return el;
+}
+
+/* hero bell: one smooth dome */
+const heroSlices = (() => {
+  const host = $('#bell'), N = 21, H = 176, R = 190, out = [disc(host, 470, 0, 0)];
+  for (let i = 0; i < N; i++) out.push(disc(host, 2 * R * Math.sqrt(1 - (i / N) ** 2), 8 + (i * H) / N, i * 17, i + 1));
+  for (let k = 0; k < 5; k++) out.push(disc(host, 40, H + 8 + k * 7, 200 + k * 30, N + 1 + k));
+  out.push(disc(host, 60, H + 44, 90, N + 6));
   return out;
 })();
-function build(host) {
-  return RAW.map((s, i) => {
-    const el = document.createElement('div');
-    el.className = 'slice';
-    el.style.cssText = `width:${s.d}px;height:${s.d}px;margin:${-s.d / 2}px 0 0 ${-s.d / 2}px;background:${G(s.rot)};transform:translateZ(${s.z}px);animation-delay:${i * 12}ms`;
-    host.appendChild(el);
-    return el;
-  });
-}
-const heroSlices = build($('#bell'));
-const partSlices = build($('#parts'));
+
+/* services stack: seven clean slabs that separate */
+const SIN = Math.sin((66 * Math.PI) / 180), COS = Math.cos((66 * Math.PI) / 180);
+const SLABS = Array.from({ length: 7 }, (_, k) => ({ r: 190 * Math.sqrt(1 - (k / 7.4) ** 2), zA: 12 + k * 24, zX: 18 + k * 58 }));
+const parts = [];
+(() => {
+  const host = $('#parts');
+  const add = (d, zA, zX, rot, g) => { const el = disc(host, d, zA, rot); parts.push({ el, zA, zX, g }); el.addEventListener('click', () => g >= 0 && pick(g === tab ? -1 : g)); };
+  add(470, 0, 0, 0, -1);
+  SLABS.forEach((s, k) => { for (let t = 0; t < 3; t++) add(2 * s.r, s.zA + t * 5, s.zX + t * 5, k * 43 + t * 9, k); });
+  const top = SLABS[6];
+  for (let j = 0; j < 4; j++) add(40, top.zA + 16 + j * 7, top.zX + 16 + j * 7, 200 + j * 30, 6);
+  add(60, top.zA + 46, top.zX + 46, 90, 6);
+})();
 
 /* ---------- sound ---------- */
 let ac;
@@ -55,7 +70,8 @@ function tick() {
 }
 
 /* ---------- hero ---------- */
-const LINES = ['It answers back.', 'Thanks for calling. How can I help?', 'I can get you in Thursday at 2:15.', 'You are booked. Confirmation is on its way.', 'That was a recording. Now talk to the real one.'];
+const LINES = ['It answers back.', 'Thanks for calling. How can I help?', 'I can get you in Thursday at 2:15.', 'You are booked. Confirmation is on its way.', 'Want to hear it for real? Tap Talk to it live.'];
+const live = { state: 'idle', convo: null };
 let rings = 0;
 function ring() {
   ding();
@@ -63,7 +79,7 @@ function ring() {
   if (live.state === 'idle') {
     rings = rings >= 4 ? 1 : rings + 1;
     $('#say').textContent = LINES[rings];
-    $('#ringBtn').textContent = rings >= 4 ? 'Ring again' : 'Ring again';
+    $('#ringBtn').textContent = 'Ring again';
   }
 }
 $('#hit').addEventListener('click', ring);
@@ -72,6 +88,7 @@ const hero = $('#hero'), tilt = $('#tilt');
 let raf = 0, tx = 0, ty = 0;
 hero.addEventListener('pointerdown', audio);
 hero.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
   const r = hero.getBoundingClientRect();
   ty = ((e.clientX - r.left) / r.width - 0.5) * 26; tx = ((e.clientY - r.top) / r.height - 0.5) * -16;
   if (raf) return;
@@ -81,109 +98,226 @@ hero.addEventListener('pointermove', (e) => {
 /* ---------- services ---------- */
 const TABS = [
   ['Websites', 'Business, e-commerce and landing pages, built to convert.'],
-  ['AI receptionist', 'Answers every call, books the job and logs the caller.'],
-  ['AI chatbot', 'Answers questions on your site and captures the lead.'],
+  ['AI receptionist', 'Answers every call, books the job and logs the caller. Press play, then talk to it yourself.'],
+  ['AI chatbot', 'Answers questions on your site and captures the lead. Text it like a customer would.'],
   ['CRM', 'Every lead, call and booking in one place, kept tidy for you.'],
   ['Review automation', 'Asks for the review after every job, automatically.'],
   ['Ads management', 'Google and Meta campaigns with tracking set up properly.'],
   ['Local SEO', 'Show up when people nearby search for what you do.']
 ];
-const tabsEl = $('#tabs'), panel = $('#panel');
-let tab = -1;
-TABS.forEach(([label], k) => {
+const tabsEl = $('#tabs'), panel = $('#panel'), rig = $('#rig');
+let tab = -1, run = 0;
+const labs = TABS.map(([label], k) => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'tab'; b.setAttribute('aria-pressed', 'false');
   b.innerHTML = `<span class="cap">0${k + 1}</span>`; b.append(label);
   b.addEventListener('click', () => pick(k === tab ? -1 : k));
   tabsEl.appendChild(b);
+  const l = document.createElement('button');
+  l.type = 'button'; l.className = 'lab'; l.tabIndex = -1; l.setAttribute('aria-hidden', 'true');
+  l.innerHTML = `0${k + 1}<span>&nbsp;${label}</span>`;
+  const z = SLABS[k].zX + 5, p = 1500 / (1500 - z * COS);
+  l.style.left = SLABS[k].r * p + 12 + 'px'; l.style.top = -z * SIN * p + 'px';
+  l.addEventListener('click', () => pick(k === tab ? -1 : k));
+  rig.appendChild(l);
+  return l;
 });
 function pick(k) {
-  tick(); tab = k; stopSample();
+  tick(); tab = k; stopAll();
   tabsEl.classList.toggle('picked', k >= 0);
   $$('.tab', tabsEl).forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
-  partSlices.forEach((el, i) => { el.style.opacity = k < 0 || RAW[i].g === k ? 1 : 0.16; });
+  labs.forEach((l, i) => l.classList.toggle('on', i === k));
+  parts.forEach((p) => { p.el.style.opacity = k < 0 ? 1 : p.g === k ? 1 : p.g < 0 ? 0.35 : 0.14; });
   panel.hidden = k < 0;
   if (k < 0) return;
   $('#desc').textContent = TABS[k][1];
   $$('.sample', panel).forEach((s) => { s.hidden = Number(s.dataset.s) !== k; });
+  if (window.matchMedia('(max-width:900px)').matches) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   if (k === 1 && live.state === 'idle') playSample();
+  if (k === 2) startChat();
+  if (k === 3) playBoard();
+  if (k === 4) playReview();
 }
 new IntersectionObserver((es, io) => {
   if (!es.some((e) => e.isIntersecting)) return;
-  partSlices.forEach((el, i) => { el.style.transform = `translateZ(${RAW[i].z + RAW[i].g * 48}px)`; });
-  io.disconnect();
-}, { threshold: 0.3 }).observe($('#services'));
+  parts.forEach((p) => { p.el.style.transform = `translateZ(${p.zX}px)`; });
+  rig.classList.add('open'); io.disconnect();
+}, { threshold: 0.25 }).observe($('.stage'));
 
-/* ---------- sample call (device voice) ---------- */
-const CONV = [['Caller', 'My furnace quit overnight. Can someone come out today?'], ['AI receptionist', 'Sorry to hear that. I can get a tech to you between 1 and 3. Does that work?'], ['Caller', 'Yes, please.'], ['AI receptionist', 'You are booked. What is the address?'], ['Caller', '214 Maple Street.'], ['AI receptionist', 'Got it. A confirmation text is on its way.']];
+/* ---------- voice sample: recorded ElevenLabs voices ---------- */
+const CONV = [
+  ['Caller', 'My furnace quit overnight. Can someone come out today?'],
+  ['AI receptionist', 'Oh no, sorry to hear that. I can get a tech out to you between one and three today. Does that work?'],
+  ['Caller', 'Yes, please. That would be great.'],
+  ['AI receptionist', "Perfect, you're booked. What's the address?"],
+  ['Caller', 'Two fourteen Maple Street.'],
+  ['AI receptionist', "Got it. I'm texting you the confirmation right now. We'll see you this afternoon."]
+];
 const wave = $('#wave');
 for (let i = 0; i < 30; i++) {
   const s = document.createElement('span');
-  s.style.height = 28 + Math.round(72 * Math.abs(Math.sin(i * 0.5) * Math.cos(i * 0.19))) + '%';
-  s.style.animationDuration = (0.6 + ((i * 7) % 5) * 0.1).toFixed(2) + 's';
-  s.style.animationDelay = '-' + (((i * 13) % 10) / 10).toFixed(1) + 's';
+  s.style.setProperty('--k', (0.6 + 1.6 * Math.abs(Math.sin(i * 0.5) * Math.cos(i * 0.19))).toFixed(2));
   wave.appendChild(s);
 }
-let run = 0, wait = 0;
-function show(who, text, ai) { $('#who').textContent = who; $('#who').style.color = ai ? 'var(--pink)' : 'var(--bone)'; $('#text').textContent = text; wave.classList.toggle('ai', !!ai); }
-function stopSample() {
-  run++; clearTimeout(wait);
-  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-  wave.classList.remove('on');
+let clips = null, analyser = null, buf = null, playing = false, fake = false, waiters = [];
+const hooked = new WeakSet();
+function hook(el) {
+  const a = audio(); if (!a) return false;
+  try {
+    if (!analyser) { analyser = a.createAnalyser(); analyser.fftSize = 256; analyser.connect(a.destination); buf = new Uint8Array(analyser.fftSize); }
+    if (!hooked.has(el)) { a.createMediaElementSource(el).connect(analyser); hooked.add(el); }
+    return true;
+  } catch (e) { return false; }
 }
-function playSample() {
-  stopSample();
+function meter() {
+  let v = 0;
+  if (live.convo) {
+    try { v = Math.max(live.convo.getOutputVolume() || 0, (live.convo.getInputVolume() || 0) * 0.6); } catch (e) {}
+  } else if (playing) {
+    if (fake || !analyser) v = 0.35 + 0.3 * Math.sin(performance.now() / 90);
+    else { analyser.getByteTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) { const x = (buf[i] - 128) / 128; s += x * x; } v = Math.min(1, Math.sqrt(s / buf.length) * 3.4); }
+  }
+  setVol(Math.min(1, v));
+  if (live.convo || playing) requestAnimationFrame(meter); else setVol(0);
+}
+function show(who, text, ai) { $('#who').textContent = who; $('#who').style.color = ai ? 'var(--pink)' : 'var(--bone)'; $('#text').textContent = text; wave.classList.toggle('ai', !!ai); }
+function stopAll() {
+  run++; playing = false;
+  if (clips) clips.forEach((c) => { try { c.pause(); } catch (e) {} });
+  waiters.splice(0).forEach((r) => r());
+}
+async function playSample() {
+  stopAll();
   const mine = run;
-  const say = (i) => {
+  if (!clips) clips = CONV.map((_, i) => { const a = new Audio(`/audio/line${i + 1}.mp3`); a.preload = 'auto'; return a; });
+  for (let i = 0; i < CONV.length; i++) {
     if (mine !== run) return;
-    if (i >= CONV.length) { wave.classList.remove('on'); return; }
-    const ai = i % 2 === 1;
-    show(CONV[i][0], CONV[i][1], ai); wave.classList.add('on');
-    const next = () => { clearTimeout(wait); if (mine === run) wait = setTimeout(() => say(i + 1), 350); };
-    let spoke = false;
+    const el = clips[i], ai = i % 2 === 1;
+    show(CONV[i][0], CONV[i][1], ai);
+    fake = !hook(el); playing = true; meter();
     try {
-      const ss = window.speechSynthesis;
-      if (ss && window.SpeechSynthesisUtterance) {
-        const u = new SpeechSynthesisUtterance(CONV[i][1]);
-        const vs = ss.getVoices().filter((v) => /^en/i.test(v.lang));
-        const choose = (re, k) => vs.find((v) => re.test(v.name)) || vs[k] || vs[0];
-        const v = ai ? choose(/Samantha|Jenny|Aria|Zira|Google US English/i, 0) : choose(/Daniel|Aaron|Alex|Guy|David|Male/i, 1);
-        if (v) u.voice = v;
-        u.pitch = ai ? 1.1 : 0.9; u.rate = 1.03; u.onend = next; u.onerror = next;
-        ss.speak(u); spoke = true; wait = setTimeout(next, 9000);
-      }
-    } catch (e) {}
-    if (!spoke) wait = setTimeout(() => say(i + 1), 2600);
-  };
-  say(0);
+      el.currentTime = 0;
+      await el.play();
+      await new Promise((res) => { waiters.push(res); el.addEventListener('ended', res, { once: true }); });
+    } catch (e) { await sleep(2400); }
+    if (mine !== run) return;
+    playing = false;
+    await sleep(260);
+  }
 }
 $('#replay').addEventListener('click', () => { if (live.state === 'idle') playSample(); });
 
+/* ---------- chatbot: text it like a customer ---------- */
+const msgs = $('#msgs'), quick = $('#quick');
+let chat = null;
+function bubble(text, me) {
+  const b = document.createElement('div');
+  b.className = 'bub' + (me ? ' me' : ''); b.textContent = text;
+  msgs.appendChild(b); msgs.scrollTop = msgs.scrollHeight;
+  return b;
+}
+async function bot(text, mine) {
+  const d = document.createElement('div');
+  d.className = 'bub'; d.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+  await sleep(650 + Math.min(900, text.length * 14));
+  if (mine !== run) { d.remove(); return; }
+  d.textContent = text; msgs.scrollTop = msgs.scrollHeight;
+}
+function chips(list) {
+  quick.innerHTML = '';
+  list.forEach((t) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => said(t)); quick.appendChild(b); });
+}
+const START = ['Do you take walk-ins?', 'What are your hours?', 'Book a cleaning', 'Do you take my insurance?'];
+function answer(t) {
+  const s = t.toLowerCase(), c = chat;
+  if (c.step === 'day') { c.day = t; c.step = 'time'; chips(['Morning', 'Afternoon']); return `${t} works. Morning or afternoon?`; }
+  if (c.step === 'time') { c.time = t; c.step = 'name'; chips([]); return 'Got it. What name should I put it under?'; }
+  if (c.step === 'name') { c.step = ''; chips(START); return `Thanks, ${t}. You're down for ${c.day}, ${c.time.toLowerCase()}. I just texted you the details.`; }
+  if (c.step === 'phone') { c.step = ''; chips(START); return 'Perfect. Someone from the front desk will text you shortly.'; }
+  if (/book|appointment|cleaning|schedule|come in|yes|sure|ok/.test(s)) { c.step = 'day'; chips(['Tomorrow', 'Thursday', 'Next week']); return 'Happy to. What day works for you?'; }
+  if (/walk/.test(s)) { chips(['Yes, hold a spot', 'What are your hours?']); return 'We do, until 4 pm on weekdays. Want me to hold a spot so you are not waiting?'; }
+  if (/hour|open|close|when/.test(s)) { chips(['Book a cleaning', 'Do you take walk-ins?']); return 'Monday to Friday, 8 to 5, and Saturday mornings. Want me to book you in?'; }
+  if (/insur|price|cost|how much|pay/.test(s)) { c.step = 'phone'; chips([]); return 'That depends on your plan, so I will have the front desk check and text you. What is the best number?'; }
+  if (/hi|hello|hey/.test(s)) { chips(START); return 'Hi there! What can I help you with today?'; }
+  c.step = 'phone'; chips([]);
+  return 'Good question. I will pass that to the front desk so you get an exact answer. What is the best number to text you?';
+}
+async function said(t) {
+  if (!t.trim() || !chat || chat.busy) return;
+  const mine = run;
+  chat.busy = true; bubble(t.trim(), true); tick();
+  await sleep(250);
+  await bot(answer(t.trim()), mine);
+  if (chat) chat.busy = false;
+}
+function startChat() {
+  const mine = run;
+  chat = { step: '', busy: true }; msgs.innerHTML = ''; chips([]);
+  bot('Hi! This is the assistant for Lakeview Dental. Ask me anything, or tap a question below.', mine).then(() => { if (mine === run) { chat.busy = false; chips(START); } });
+}
+$('#send').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#msg'); const v = i.value; i.value = ''; said(v); });
+
+/* ---------- CRM: a cursor drags jobs across the board ---------- */
+const board = $('#board'), mouse = $('#mouse');
+let kards = null;
+function layout(cols) {
+  cols.forEach((col, c) => {
+    $('#c' + c).textContent = '(' + col.length + ')';
+    col.forEach((k, r) => { k.el.style.left = `calc(${c * 33.33}% + 4px)`; k.el.style.top = 30 + r * 40 + 'px'; k.el.classList.toggle('won', c === 2); });
+  });
+}
+function hover(k) { mouse.style.left = k.el.offsetLeft + k.el.offsetWidth * 0.55 + 'px'; mouse.style.top = k.el.offsetTop + 14 + 'px'; }
+function slot(c, r) { return { left: (board.clientWidth * c) / 3 + 4, top: 30 + r * 40 }; }
+async function playBoard() {
+  const mine = run;
+  if (!kards) kards = ['Move-out clean', 'Consultation', 'Furnace repair', 'Deep clean'].map((t) => { const el = document.createElement('div'); el.className = 'kard'; el.textContent = t; board.appendChild(el); return { el }; });
+  while (mine === run) {
+    const cols = [[kards[0], kards[1]], [kards[2]], [kards[3]]];
+    layout(cols); mouse.style.left = '70%'; mouse.style.top = '120px';
+    await sleep(900);
+    for (const [from, to] of [[0, 1], [1, 2], [0, 1], [1, 2]]) {
+      if (mine !== run) return;
+      const k = cols[from][0];
+      hover(k); await sleep(850); if (mine !== run) return;
+      k.el.classList.add('held'); await sleep(260);
+      const p = slot(to, cols[to].length);
+      k.el.style.left = p.left + 'px'; k.el.style.top = p.top + 'px';
+      mouse.style.left = p.left + k.el.offsetWidth * 0.55 + 'px'; mouse.style.top = p.top + 14 + 'px';
+      await sleep(820); if (mine !== run) return;
+      k.el.classList.remove('held');
+      cols[from].shift(); cols[to].push(k); layout(cols);
+      await sleep(700);
+    }
+    await sleep(1400);
+  }
+}
+
+/* ---------- reviews: the ask goes out, the stars come in ---------- */
+async function playReview() {
+  const mine = run, card = $('#revCard'), stars = $$('#stars i');
+  card.hidden = true; stars.forEach((s) => s.classList.remove('lit'));
+  await sleep(1300); if (mine !== run) return;
+  card.hidden = false; card.style.animation = 'rise .3s ease both';
+  for (const s of stars) { await sleep(220); if (mine !== run) return; s.classList.add('lit'); }
+}
+
 /* ---------- live agent (ElevenLabs) ---------- */
-const live = { state: 'idle', convo: null };
 const LABEL = { idle: 'Talk to it live', connecting: 'Connecting', listening: 'Hang up', speaking: 'Hang up' };
 function setLive(state, note) {
   live.state = state === 'error' ? 'idle' : state;
   const on = live.state === 'listening' || live.state === 'speaking';
   $$('[data-live-btn]').forEach((b) => { b.textContent = LABEL[live.state]; b.disabled = live.state === 'connecting'; });
   const msg = state === 'error' ? note : state === 'connecting' ? 'Connecting. Allow the microphone if your browser asks.' : state === 'listening' ? 'Listening. Say hello.' : state === 'speaking' ? 'Speaking.' : '';
-  $('#say').textContent = msg || (state === 'idle' ? LINES[0] : '');
+  $('#say').textContent = msg || LINES[0];
   $$('[data-live-note]').forEach((n) => { n.textContent = msg || 'Live talk uses your microphone. Your browser will ask first.'; });
-  wave.classList.toggle('live', on); wave.classList.toggle('ai', state === 'speaking');
   if (on) show(state === 'speaking' ? 'AI receptionist' : 'You', state === 'speaking' ? 'Speaking' : 'Listening', state === 'speaking');
-  if (!on) document.documentElement.style.setProperty('--vol', 0);
-}
-function meter() {
-  if (!live.convo) return;
-  let v = 0;
-  try { v = Math.max(live.convo.getOutputVolume() || 0, (live.convo.getInputVolume() || 0) * 0.6); } catch (e) {}
-  document.documentElement.style.setProperty('--vol', Math.min(1, v).toFixed(3));
-  requestAnimationFrame(meter);
+  if (!on && !playing) setVol(0);
 }
 async function toggleLive() {
-  if (live.convo) { try { await live.convo.endSession(); } catch (e) {} live.convo = null; setLive('idle'); return; }
+  if (live.convo) { const c = live.convo; live.convo = null; try { await c.endSession(); } catch (e) {} setLive('idle'); return; }
   if (live.state === 'connecting') return;
-  stopSample(); audio(); setLive('connecting');
+  stopAll(); audio(); setLive('connecting');
   try {
     const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
     mic.getTracks().forEach((t) => t.stop());
