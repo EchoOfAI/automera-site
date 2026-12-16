@@ -154,7 +154,8 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
   <div class="say" id="say" aria-live="polite">It answers back.</div>
   <div class="namebar">
     <label class="cap mute" for="biz">Your business name</label>
-    <input id="biz" type="text" autocomplete="organization" maxlength="40" placeholder="e.g. Lakeview Dental">
+    <input id="biz" type="text" autocomplete="organization" maxlength="40" placeholder="e.g. Lakeview Dental" aria-describedby="bizhint">
+    <span class="mute" id="bizhint" style="font-size:14px;text-align:center">Type it, ring the bell, and she answers as your front desk.</span>
   </div>
   <div class="acts">
     <button class="pill" id="ringBtn" type="button">Ring the bell</button>

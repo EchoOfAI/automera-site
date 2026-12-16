@@ -71,6 +71,19 @@ function tick() {
 
 /* ---------- hero ---------- */
 const LINES = ['It answers back.', 'Thanks for calling! How can I help you today?', 'Sure, I can get you in Thursday at two fifteen. Does that work for you?', "You're all set. I just texted you the confirmation.", 'Now try it yourself. Tap Talk to it live.'];
+const NAMED = { 1: (n) => `Thanks for calling ${n}! How can I help you today?`, 3: (n) => `You're all set. Thanks for choosing ${n}.` };
+const named = {};
+function prefetch() {
+  const n = bizName();
+  if (n.length < 3) return;
+  [1, 3].forEach((l) => {
+    const k = n + '|' + l;
+    if (k in named) return;
+    const a = new Audio(`/api/say?line=${l}&name=${encodeURIComponent(n)}`);
+    a.preload = 'auto'; a.addEventListener('error', () => { named[k] = null; });
+    named[k] = a; a.load();
+  });
+}
 const live = { state: 'idle', convo: null };
 let rings = 0, ringClips = null, ringRun = 0;
 async function ring() {
@@ -87,8 +100,14 @@ async function ring() {
   $('#say').textContent = '';
   await sleep(650);
   if (mine !== ringRun || live.state !== 'idle') return;
-  $('#say').textContent = LINES[rings];
-  const el = ringClips[rings - 1];
+  let el = ringClips[rings - 1], text = LINES[rings];
+  const n = bizName(), custom = named[n + '|' + rings];
+  if (custom) {
+    if (custom.readyState < 2) await Promise.race([new Promise((r) => custom.addEventListener('canplay', r, { once: true })), sleep(1500)]);
+    if (mine !== ringRun || live.state !== 'idle') return;
+    if (custom.readyState >= 2 && !custom.error) { el = custom; text = NAMED[rings](n); }
+  }
+  $('#say').textContent = text;
   fake = !hook(el); playing = true; meter();
   try { el.currentTime = 0; await el.play(); await new Promise((res) => { waiters.push(res); el.addEventListener('ended', res, { once: true }); }); } catch (e) {}
   if (mine === ringRun) playing = false;
@@ -109,7 +128,9 @@ hero.addEventListener('pointermove', (e) => {
 /* ---------- business name: used by the live agent and the samples ---------- */
 const biz = $('#biz');
 const bizName = () => biz.value.trim().replace(/[<>{}]/g, '').slice(0, 40);
-biz.addEventListener('input', () => { $$('[data-biz]').forEach((n) => { n.textContent = bizName() || 'Lakeview Dental'; }); });
+let typing = 0;
+biz.addEventListener('input', () => { $$('[data-biz]').forEach((n) => { n.textContent = bizName() || 'Lakeview Dental'; }); clearTimeout(typing); typing = setTimeout(prefetch, 800); });
+biz.addEventListener('blur', prefetch);
 
 /* ---------- services ---------- */
 const TABS = [
@@ -200,7 +221,7 @@ function show(who, text, ai) { $('#who').textContent = who; $('#who').style.colo
 function stopAll() {
   run++; playing = false;
   ringRun++;
-  [...(clips || []), ...(ringClips || [])].forEach((c) => { try { c.pause(); } catch (e) {} });
+  [...(clips || []), ...(ringClips || []), ...Object.values(named).filter(Boolean)].forEach((c) => { try { c.pause(); } catch (e) {} });
   waiters.splice(0).forEach((r) => r());
 }
 async function playSample() {
