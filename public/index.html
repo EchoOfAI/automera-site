@@ -7,7 +7,7 @@
 <meta name="description" content="Websites, AI receptionists, chatbots, CRM, reviews, ads and local SEO for local businesses.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#070708">
-<script>if(new URLSearchParams(location.search).get("theme")==="light")document.documentElement.dataset.theme="light"</script>
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="light"||t==="grid")document.documentElement.dataset.theme=t})()</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23070708%22/%3E%3Cpath d=%22M6 22h20v2H6zM8 21a8 8 0 0116 0zM15 9h2v4h-2z%22 fill=%22%23F5F0E6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +15,15 @@
 <style>
 :root{--ink:#070708;--bone:#F5F0E6;--mute:#A8A39A;--line:#2A2927;--edge:#55524C;--red:#FF3B2F;--pink:#FF4FD8;--soft:#D8D2C6;--dim:#8A857C;--warm:#FF8A5C;--onhot:#070708;--rim:rgba(255,255,255,.4);--pad:clamp(20px,5vw,72px);--vol:0;--s:1}
 html[data-theme=light]{--ink:#ECEAF2;--bone:#0B0B0D;--mute:#5F5B6B;--line:#D6D2E0;--edge:#A7A2B6;--pink:#B4138F;--soft:#2E2B36;--dim:#8D889B;--warm:#C2410C;--rim:rgba(11,11,13,.18)}
+html[data-theme=grid]{--ink:#0A0A0A;--line:#232323;--edge:#4A4A4A;--mute:#9B9B9B}
+html[data-theme=grid] body{background:#0A0A0A}
+html[data-theme=grid] body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--tiles,none),linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:384px 384px,16px 16px,16px 16px;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%)}
+html[data-theme=grid] body::after{content:"";position:fixed;top:0;bottom:0;left:calc(var(--pad) / 2);right:calc(var(--pad) / 2);z-index:0;pointer-events:none;border-left:1px dashed rgba(255,255,255,.12);border-right:1px dashed rgba(255,255,255,.12)}
+html[data-theme=grid] section{position:relative;z-index:1}
+html[data-theme=grid] .panel,html[data-theme=grid] .box,html[data-theme=grid] .total{background:rgba(10,10,10,.82)}
 @media (max-width:1000px){:root{--s:.8}}
 @media (max-width:640px){:root{--s:.7}}
 *{box-sizing:border-box}
@@ -36,14 +45,14 @@ h1,h2{font-weight:300;line-height:1;letter-spacing:-.055em}
 section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line)}
 
 /* hero */
-.hero{border:0;min-height:100vh;min-height:100svh;padding:24px var(--pad) 40px;display:flex;flex-direction:column;align-items:center}
+.hero{border:0;min-height:100vh;min-height:100svh;padding:20px var(--pad) 28px;display:flex;flex-direction:column;align-items:center}
 .hero .top{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.hero h1{margin-top:auto;padding-top:clamp(20px,4vh,48px);text-align:center;font-size:clamp(52px,11.4vw,160px);letter-spacing:-.06em}
+.hero h1{margin-top:auto;padding-top:clamp(20px,4vh,48px);text-align:center;font-size:clamp(52px,10.4vw,148px);letter-spacing:-.06em}
 .sub{display:none;margin-top:14px;text-align:center;font-size:16px;line-height:1.4;color:var(--mute);max-width:22em}
-.bellbox{position:relative;align-self:stretch;height:calc(390px * var(--s));margin-top:clamp(4px,2vh,28px);flex:none}
+.bellbox{position:relative;align-self:stretch;height:calc(352px * var(--s));margin-top:clamp(4px,2vh,28px);flex:none}
 .side{position:absolute;top:42%;width:230px;line-height:1.6}
 .scene{position:absolute;left:0;top:0;width:0;height:0;perspective:1500px}
-.bellbox .scene{left:50%;top:calc(262px * var(--s));scale:var(--s)}
+.bellbox .scene{left:50%;top:calc(236px * var(--s));scale:var(--s)}
 .tilt,.spin,.pulse{position:absolute;transform-style:preserve-3d}
 .tilt{transition:transform .25s ease-out;transform:rotateX(64deg)}
 .pulse{transform:scale(calc(1 + var(--vol) * .09))}
@@ -51,7 +60,7 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
 .slice{position:absolute;left:50%;top:50%;border-radius:50%;box-shadow:inset 0 0 0 1px var(--rim)}
 .slice.rung{animation:ring .6s ease-out both}
 .hit{position:absolute;left:50%;top:0;width:min(340px,86%);height:100%;translate:-50% 0;background:none;border:0;border-radius:40%}
-.say{margin-top:16px;text-align:center;font-size:clamp(19px,3vw,30px);font-weight:300;letter-spacing:-.02em;min-height:2.6em;display:flex;align-items:center;max-width:24em}
+.say{margin-top:16px;text-align:center;font-size:clamp(19px,3vw,30px);font-weight:300;letter-spacing:-.02em;min-height:1.6em;display:flex;align-items:center;max-width:24em}
 .namebar{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(360px,100%)}
 .namebar input,.field{width:100%;min-height:50px;padding:0 20px;border:1px solid var(--edge);border-radius:999px;background:transparent;color:var(--bone);font-size:17px;text-align:center}
 .namebar input::placeholder{color:var(--dim)}
@@ -263,6 +272,14 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
   <a class="pill solid" href="#book" style="min-height:60px;padding:0 40px;font-size:16px">Book a call</a>
   <div class="foot cap mute"><span>AutoMera Group</span><span>A new era of automation.</span><span>automeragroup.com</span></div>
 </section>
+<script>
+if(document.documentElement.dataset.theme==="grid"){(function(){
+  var n=24,c=document.createElement("canvas");c.width=c.height=n*16;var x=c.getContext("2d"),s=7;
+  function r(){s=(s*16807)%2147483647;return s/2147483647}
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++){var v=r();if(v>.45){x.fillStyle="rgba(255,255,255,"+((v-.45)*.11).toFixed(3)+")";x.fillRect(i*16+1,j*16+1,15,15)}}
+  document.documentElement.style.setProperty("--tiles","url("+c.toDataURL()+")");
+})()}
+</script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
