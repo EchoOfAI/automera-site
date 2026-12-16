@@ -1,0 +1,14 @@
+{
+  "name": "automera-site",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --target=es2020 --outfile=public/app.js"
+  },
+  "dependencies": {
+    "@elevenlabs/client": "^1.43.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
