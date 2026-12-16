@@ -7,7 +7,9 @@
 <meta name="description" content="Websites, AI receptionists, chatbots, CRM, reviews, ads and local SEO for local businesses.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#070708">
-<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="light"||t==="grid")document.documentElement.dataset.theme=t})()</script>
+<script>(function(){var t=new URLSearchParams(location.search).get("theme")||"",d=document.documentElement;
+if(t==="light"||t==="light-grid")d.dataset.theme="light";else if(t==="grid")d.dataset.theme="grid";
+if(t==="grid"||t==="light-grid")d.dataset.grid="1"})()</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23070708%22/%3E%3Cpath d=%22M6 22h20v2H6zM8 21a8 8 0 0116 0zM15 9h2v4h-2z%22 fill=%22%23F5F0E6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,14 +18,17 @@
 :root{--ink:#070708;--bone:#F5F0E6;--mute:#A8A39A;--line:#2A2927;--edge:#55524C;--red:#FF3B2F;--pink:#FF4FD8;--soft:#D8D2C6;--dim:#8A857C;--warm:#FF8A5C;--onhot:#070708;--rim:rgba(255,255,255,.4);--pad:clamp(20px,5vw,72px);--vol:0;--s:1}
 html[data-theme=light]{--ink:#ECEAF2;--bone:#0B0B0D;--mute:#5F5B6B;--line:#D6D2E0;--edge:#A7A2B6;--pink:#B4138F;--soft:#2E2B36;--dim:#8D889B;--warm:#C2410C;--rim:rgba(11,11,13,.18)}
 html[data-theme=grid]{--ink:#0A0A0A;--line:#232323;--edge:#4A4A4A;--mute:#9B9B9B}
-html[data-theme=grid] body{background:#0A0A0A}
-html[data-theme=grid] body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:var(--tiles,none),linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
-  background-size:384px 384px,16px 16px,16px 16px;
-  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%)}
-html[data-theme=grid] body::after{content:"";position:fixed;top:0;bottom:0;left:calc(var(--pad) / 2);right:calc(var(--pad) / 2);z-index:0;pointer-events:none;border-left:1px dashed rgba(255,255,255,.12);border-right:1px dashed rgba(255,255,255,.12)}
-html[data-theme=grid] section{position:relative;z-index:1}
-html[data-theme=grid] .panel,html[data-theme=grid] .box,html[data-theme=grid] .total{background:rgba(10,10,10,.82)}
+html[data-grid]{--gl:rgba(255,255,255,.055);--gd:rgba(255,255,255,.12);--back:rgba(10,10,10,.84)}
+html[data-grid][data-theme=light]{--gl:rgba(11,11,13,.07);--gd:rgba(11,11,13,.16);--back:rgba(236,234,242,.88)}
+html[data-grid] body{background:var(--ink)}
+html[data-grid] body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--tiles,none),var(--tiles,none),linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);
+  background-size:384px 384px,384px 384px,16px 16px,16px 16px;
+  background-position:0 var(--ga,0px),160px var(--gb,0px),0 var(--ga,0px),0 0;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at var(--mx,50%) var(--my,45%),#000 0%,rgba(0,0,0,.5) 45%,transparent 100%);mask-image:radial-gradient(ellipse 75% 70% at var(--mx,50%) var(--my,45%),#000 0%,rgba(0,0,0,.5) 45%,transparent 100%)}
+html[data-grid] body::after{content:"";position:fixed;top:0;bottom:0;left:calc(var(--pad) / 2);right:calc(var(--pad) / 2);z-index:0;pointer-events:none;border-left:1px dashed var(--gd);border-right:1px dashed var(--gd)}
+html[data-grid] section{position:relative;z-index:1}
+html[data-grid] .panel,html[data-grid] .box,html[data-grid] .total{background:var(--back)}
 @media (max-width:1000px){:root{--s:.8}}
 @media (max-width:640px){:root{--s:.7}}
 *{box-sizing:border-box}
@@ -273,11 +278,26 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
   <div class="foot cap mute"><span>AutoMera Group</span><span>A new era of automation.</span><span>automeragroup.com</span></div>
 </section>
 <script>
-if(document.documentElement.dataset.theme==="grid"){(function(){
-  var n=24,c=document.createElement("canvas");c.width=c.height=n*16;var x=c.getContext("2d"),s=7;
+if(document.documentElement.dataset.grid){(function(){
+  var d=document.documentElement,light=d.dataset.theme==="light",n=24,c=document.createElement("canvas");c.width=c.height=n*16;
+  var x=c.getContext("2d"),s=7,ink=light?"11,11,13":"255,255,255",k=light?.13:.11;
   function r(){s=(s*16807)%2147483647;return s/2147483647}
-  for(var i=0;i<n;i++)for(var j=0;j<n;j++){var v=r();if(v>.45){x.fillStyle="rgba(255,255,255,"+((v-.45)*.11).toFixed(3)+")";x.fillRect(i*16+1,j*16+1,15,15)}}
-  document.documentElement.style.setProperty("--tiles","url("+c.toDataURL()+")");
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++){var v=r();if(v>.45){x.fillStyle="rgba("+ink+","+((v-.45)*k).toFixed(3)+")";x.fillRect(i*16+1,j*16+1,15,15)}}
+  d.style.setProperty("--tiles","url("+c.toDataURL()+")");
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  // subtle life: the grid drifts slower than the page, a second layer of squares steps cell by cell,
+  // and the lit area follows the pointer (or breathes with the scroll on touch screens)
+  var px=50,py=45,tx=50,ty=45,raf=0,touch=true;
+  function frame(){raf=0;var y=scrollY,ga=Math.round(-y*.12),gb=ga+Math.round(y*.3/16)*16;
+    if(touch){tx=50+Math.sin(y/520)*14;ty=45+Math.cos(y/700)*10}
+    px+=(tx-px)*.12;py+=(ty-py)*.12;
+    d.style.setProperty("--ga",ga+"px");d.style.setProperty("--gb",gb+"px");
+    d.style.setProperty("--mx",px.toFixed(1)+"%");d.style.setProperty("--my",py.toFixed(1)+"%");
+    if(Math.abs(tx-px)>.2||Math.abs(ty-py)>.2)kick()}
+  function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+  addEventListener("scroll",kick,{passive:true});
+  addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;touch=false;tx=e.clientX/innerWidth*100;ty=e.clientY/innerHeight*100;kick()},{passive:true});
+  kick();
 })()}
 </script>
 <script type="module" src="/app.js"></script>
