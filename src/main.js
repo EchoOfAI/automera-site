@@ -8,7 +8,7 @@ const root = document.documentElement;
 const setVol = (v) => root.style.setProperty('--vol', v.toFixed(3));
 
 /* ---------- discs ---------- */
-const G = (rot) => `conic-gradient(from ${rot}deg, #0B0B0D, #F5F0E6 12%, #FF4FD8 24%, #0B0B0D 38%, #FFB23E 52%, #F5F0E6 62%, #B9A7FF 76%, #0B0B0D 90%, #0B0B0D)`;
+const G = (rot) => `conic-gradient(from ${rot}deg, var(--b0), var(--b1) 12%, var(--b2) 24%, var(--b0) 38%, var(--b3) 52%, var(--b1) 62%, var(--b4) 76%, var(--b0) 90%, var(--b0))`;
 function disc(host, d, z, rot, i = 0) {
   const el = document.createElement('div');
   el.className = 'slice';

@@ -9,14 +9,20 @@
 <meta name="theme-color" content="#070708">
 <script>(function(){var t=new URLSearchParams(location.search).get("theme")||"",d=document.documentElement;
 if(t==="light"||t==="light-grid")d.dataset.theme="light";else if(t==="grid")d.dataset.theme="grid";
-if(t==="grid"||t==="light-grid")d.dataset.grid="1"})()</script>
+if(t==="grid"||t==="light-grid")d.dataset.grid="1";var b=new URLSearchParams(location.search).get("bell");if(b)d.dataset.bell=b})()</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23070708%22/%3E%3Cpath d=%22M6 22h20v2H6zM8 21a8 8 0 0116 0zM15 9h2v4h-2z%22 fill=%22%23F5F0E6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&display=swap">
 <style>
-:root{--ink:#070708;--bone:#F5F0E6;--mute:#A8A39A;--line:#2A2927;--edge:#55524C;--red:#FF3B2F;--pink:#FF4FD8;--soft:#D8D2C6;--dim:#8A857C;--warm:#FF8A5C;--onhot:#070708;--rim:rgba(255,255,255,.4);--pad:clamp(20px,5vw,72px);--vol:0;--s:1}
-html[data-theme=light]{--ink:#ECEAF2;--bone:#0B0B0D;--mute:#5F5B6B;--line:#D6D2E0;--edge:#A7A2B6;--pink:#B4138F;--soft:#2E2B36;--dim:#8D889B;--warm:#C2410C;--rim:rgba(11,11,13,.18)}
+:root{--ink:#070708;--bone:#F5F0E6;--mute:#A8A39A;--line:#2A2927;--edge:#55524C;--red:#FF3B2F;--soft:#D8D2C6;--dim:#8A857C;--warm:#FF8A5C;--onhot:#070708;--rim:rgba(255,255,255,.4);--pad:clamp(20px,5vw,72px);--vol:0;--s:1}
+html{--b0:#0B0B0D;--b1:#F5F0E6;--b2:#FF4FD8;--b3:#FFB23E;--b4:#B9A7FF;--acc:#FF4FD8}
+html[data-bell=chrome]{--b0:#0B0B0D;--b1:#F7F7F5;--b2:#9A9AA0;--b3:#DCDCE2;--b4:#5E5E66;--acc:#D2D2DA}
+html[data-bell=brass]{--b0:#1A1205;--b1:#FFF1C9;--b2:#E0A526;--b3:#FFD36B;--b4:#9C6A12;--acc:#FFC94A}
+html[data-bell=ember]{--b0:#140606;--b1:#FFE9D6;--b2:#FF3B2F;--b3:#FF9A3D;--b4:#C2185B;--acc:#FF7A45}
+html[data-bell=lime]{--b0:#07100A;--b1:#F1F5E4;--b2:#B8FF3C;--b3:#3DDC84;--b4:#8A6BFF;--acc:#B8FF3C}
+html{--pink:var(--acc)}
+html[data-theme=light]{--ink:#ECEAF2;--bone:#0B0B0D;--mute:#5F5B6B;--line:#D6D2E0;--edge:#A7A2B6;--pink:color-mix(in srgb,var(--acc) 55%,#0B0B0D);--soft:#2E2B36;--dim:#8D889B;--warm:#C2410C;--rim:rgba(11,11,13,.18)}
 html[data-theme=grid]{--ink:#0A0A0A;--line:#232323;--edge:#4A4A4A;--mute:#9B9B9B}
 html[data-grid]{--gl:rgba(255,255,255,.055);--gd:rgba(255,255,255,.12);--back:rgba(10,10,10,.84)}
 html[data-grid][data-theme=light]{--gl:rgba(11,11,13,.07);--gd:rgba(11,11,13,.16);--back:rgba(236,234,242,.88)}
@@ -140,6 +146,13 @@ section{padding:clamp(56px,9vw,104px) var(--pad);border-top:1px solid var(--line
 .end{display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center}
 .foot{margin-top:32px;align-self:stretch;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
 [hidden]{display:none!important}
+.looks{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.looks>button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bone);background:var(--ink);color:var(--bone);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.looks .sheet{background:var(--ink);border:1px solid var(--bone);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;width:min(300px,calc(100vw - 24px))}
+.looks .row{display:flex;flex-wrap:wrap;gap:8px}
+.looks .sw{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:none;color:var(--bone);font-size:13px;display:flex;align-items:center;gap:8px}
+.looks .sw[aria-pressed=true]{border-color:var(--bone);border-width:2px}
+.looks .sw i{width:16px;height:16px;border-radius:50%;display:block}
 @keyframes spin{to{transform:rotateZ(360deg)}}
 @keyframes ring{0%{scale:1}35%{scale:1.17}100%{scale:1}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -300,6 +313,23 @@ if(document.documentElement.dataset.grid){(function(){
   kick();
 })()}
 </script>
+<div class="looks" id="looks">
+  <div class="sheet" id="sheet" hidden>
+    <div class="cap mute">Bell color</div><div class="row" id="lkBell"></div>
+    <div class="cap mute">Background</div><div class="row" id="lkBg"></div>
+    <div class="mute" style="font-size:12px">Preview tool for choosing a look. It comes off before launch.</div>
+  </div>
+  <button type="button" id="lkBtn" aria-expanded="false">Looks</button>
+</div>
+<script>(function(){
+  var d=document.documentElement,q=new URLSearchParams(location.search),sheet=document.getElementById("sheet"),btn=document.getElementById("lkBtn");
+  btn.onclick=function(){sheet.hidden=!sheet.hidden;btn.setAttribute("aria-expanded",String(!sheet.hidden))};
+  function mk(row,label,color,on,fn){var b=document.createElement("button");b.type="button";b.className="sw";b.setAttribute("aria-pressed",String(on));var i=document.createElement("i");i.style.background=color;b.appendChild(i);b.appendChild(document.createTextNode(label));b.onclick=fn;document.getElementById(row).appendChild(b);return b}
+  var bells=[["","Prism","conic-gradient(#FF4FD8,#FFB23E,#B9A7FF,#FF4FD8)"],["chrome","Chrome","conic-gradient(#F7F7F5,#5E5E66,#DCDCE2,#F7F7F5)"],["brass","Brass","conic-gradient(#FFD36B,#9C6A12,#FFF1C9,#FFD36B)"],["ember","Ember","conic-gradient(#FF3B2F,#FF9A3D,#C2185B,#FF3B2F)"],["lime","Lime","conic-gradient(#B8FF3C,#3DDC84,#8A6BFF,#B8FF3C)"]],cur=q.get("bell")||"",bb=[];
+  bells.forEach(function(x){bb.push(mk("lkBell",x[1],x[2],x[0]===cur,function(){if(x[0])d.dataset.bell=x[0];else delete d.dataset.bell;if(x[0])q.set("bell",x[0]);else q.delete("bell");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""));bb.forEach(function(b,k){b.setAttribute("aria-pressed",String(bells[k][0]===x[0]))})}))});
+  var bgs=[["","Dark","#070708"],["grid","Dark grid","#1C1C1C"],["light","Light","#ECEAF2"],["light-grid","Light grid","#D6D2E0"]],ct=q.get("theme")||"";
+  bgs.forEach(function(x){mk("lkBg",x[1],x[2],x[0]===ct,function(){if(x[0])q.set("theme",x[0]);else q.delete("theme");location.search=q.toString()})});
+})()</script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
